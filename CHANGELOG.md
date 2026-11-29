@@ -2,6 +2,12 @@
 
 All notable changes to the WebOS Entware installer.  Versions follow [semantic versioning](https://semver.org/).
 
+## [2.17.4] - 2026-11-29
+
+### Changed
+
+- **A new app icon,** in the same family as LG-USB-2-ETH0, SSH Doctor, FW Block and USB Audio: `#ent` (Entware's command) in Entware blue, with an outlined package box.  The TV app, the Homebrew Channel listing and the phone dashboard all use it.
+
 ## [2.17.3] - 2026-11-23
 
 ### Fixed

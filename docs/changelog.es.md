@@ -2,6 +2,12 @@
 
 Los cambios de WebOS Entware en español, para la pantalla Novedades de la aplicación.  Los títulos de sección (`### Added`, `### Changed`, `### Fixed`) quedan en inglés para que coincidan con el [CHANGELOG.md](../CHANGELOG.md) original, que tiene todas las versiones: la aplicación los traduce sola.
 
+## [2.17.4] - 2026-11-29
+
+### Changed
+
+- **Un icono nuevo para la aplicación,** de la misma familia que LG-USB-2-ETH0, SSH Doctor, FW Block y USB Audio: `#ent` (el comando de Entware) en el azul de Entware, con el contorno de una caja de paquete.  Lo usan la aplicación del televisor, la ficha en el Homebrew Channel y el panel del móvil.
+
 ## [2.17.3] - 2026-11-23
 
 ### Fixed
