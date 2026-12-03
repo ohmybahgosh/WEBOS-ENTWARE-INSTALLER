@@ -1391,6 +1391,25 @@ import json,sys; d=json.load(open(sys.argv[1])); assert [p[\"n\"] for p in d][:5
 " "$W/out"'
 run pkginfo rclone --json
 ok "and pkginfo reads it" 'grep -q "\"sizeKB\":22905," "$W/out" && grep -q "Google Drive" "$W/out"'
+# Entware's own BusyBox puts awk in /opt/bin, first in the PATH.  BusyBox
+# 1.37+ drops backslashes in gsub's replacement, so escaping a quote that
+# way made a broken list (Entware's badvpn has one in its description).
+if BB=$(command -v busybox) && [ "$(echo 'a"b' | "$BB" awk '{ gsub(/"/, "\\\""); print }')" = 'a"b' ]; then
+    ln -s "$BB" /opt/bin/awk
+    run catalog --json
+    ok "catalog --json is valid JSON with BusyBox's awk, quotes and backslashes too" 'python3 -c "
+import json,sys; d={p[\"n\"]: p for p in json.load(open(sys.argv[1]))}
+assert d[\"myapp\"][\"d\"].startswith(\"An app that \\\"quotes\\\" \\\\ things\"), d[\"myapp\"]
+" "$W/out"'
+    run pkginfo myapp --json
+    ok "and so is pkginfo --json" 'python3 -c "
+import json,sys; d=json.load(open(sys.argv[1]))
+assert d[\"description\"] == \"An app that \\\"quotes\\\" \\\\ things with a tab\", d[\"description\"]
+" "$W/out"'
+    rm -f /opt/bin/awk
+else
+    echo "  (skipped: no BusyBox 1.37+ awk here)"
+fi
 rm -f /opt/var/opkg-lists/entware
 umount /media/developer
 run uninstall -y

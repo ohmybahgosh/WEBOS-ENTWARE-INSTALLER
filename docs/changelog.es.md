@@ -2,6 +2,12 @@
 
 Los cambios de WebOS Entware en español, para la pantalla Novedades de la aplicación.  Los títulos de sección (`### Added`, `### Changed`, `### Fixed`) quedan en inglés para que coincidan con el [CHANGELOG.md](../CHANGELOG.md) original, que tiene todas las versiones: la aplicación los traduce sola.
 
+## [2.17.5] - 2026-12-03
+
+### Fixed
+
+- **La lista de paquetes vuelve a cargarse en la aplicación del televisor** («Couldn't read Entware's package list», [#5](https://github.com/ohmybahgosh/WEBOS-ENTWARE-INSTALLER/issues/5), gracias SiriosDev).  El paquete badvpn de Entware tiene ahora comillas en su descripción, y el BusyBox que trae Entware (1.37 y posteriores) no respeta la forma en que el instalador las escapaba en `awk`, así que la lista que envía a la aplicación no era válida.  Ahora las comillas y las barras invertidas se escapan carácter a carácter, lo que funciona igual en cualquier awk.  La misma corrección vale para la página de cada paquete y los registros de las tareas de la aplicación.  Una prueba nueva pasa la lista por el awk de BusyBox, tal como lo instala Entware.
+
 ## [2.17.4] - 2026-11-29
 
 ### Changed

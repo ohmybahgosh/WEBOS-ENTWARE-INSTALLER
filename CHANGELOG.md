@@ -2,6 +2,12 @@
 
 All notable changes to the WebOS Entware installer.  Versions follow [semantic versioning](https://semver.org/).
 
+## [2.17.5] - 2026-12-03
+
+### Fixed
+
+- **The package list loads again in the TV app** ("Couldn't read Entware's package list", [#5](https://github.com/ohmybahgosh/WEBOS-ENTWARE-INSTALLER/issues/5), thanks SiriosDev).  Entware's badvpn package now has quotes in its description, and the BusyBox that Entware ships (1.37 and later) ignores the way the installer escaped them in `awk`, so the list it sends the app wasn't valid.  Quotes and backslashes are now escaped one character at a time, which works the same in every awk.  The same fix covers a package's own page and the logs of the app's tasks.  A new test runs the list through BusyBox's awk, as Entware sets it up.
+
 ## [2.17.4] - 2026-11-29
 
 ### Changed

@@ -9,7 +9,7 @@
 # Usage: sh webos-entware-installer.sh [install|uninstall|status|doctor] [options]
 #        Run with no arguments for the menu, or with --help for options.
 
-VERSION="2.17.4"
+VERSION="2.17.5"
 
 # === Color Codes ===
 RED='\033[0;31m'
@@ -718,9 +718,14 @@ json_lines() {
     sed -e "s/$ESC\[[0-9;?]*[A-Za-z]//g" | tr '\t' ' ' | tr -d '\000-\010\013-\037' | awk '
         BEGIN { printf "[" }
         length($0) > 0 {
-            gsub(/\\/, "\\\\")
-            gsub(/"/, "\\\"")
-            printf "%s\"%s\"", (n++ ? "," : ""), $0
+            x = $0
+            # One character at a time, as in js() below: awks differ on backslashes in gsub
+            if (index(x, "\\") || index(x, "\"")) {
+                o = ""
+                for (i = 1; i <= length(x); i++) { c = substr(x, i, 1); if (c == "\\" || c == "\"") o = o "\\" c; else o = o c }
+                x = o
+            }
+            printf "%s\"%s\"", (n++ ? "," : ""), x
         }
         END { printf "]" }'
 }
@@ -4472,7 +4477,15 @@ installed_json() {
     set -- /opt/lib/opkg/info/*.control
     [ -e "$1" ] || set --
     awk -v base="$BASE_PKGS" -v cat="$cat" '
-        function js(x) { gsub(/\\/, "\\\\", x); gsub(/"/, "\\\"", x); gsub(/[\001-\037]/, " ", x); return "\"" x "\"" }
+        function js(x,   o, i, c) {
+            # One character at a time: awks differ on backslashes in gsub (BusyBox 1.37+, as Entware ships it, drops them)
+            if (index(x, "\\") || index(x, "\"") || index(x, "\n")) {
+                o = ""
+                for (i = 1; i <= length(x); i++) { c = substr(x, i, 1); if (c == "\\" || c == "\"") o = o "\\" c; else if (c == "\n") o = o "\\n"; else o = o c }
+                x = o
+            }
+            gsub(/[\001-\037]/, " ", x); return "\"" x "\""
+        }
         function flush() { if (p != "") { n++; name[n] = p; ver[p] = v; auto[p] = a; when[p] = t } p = ""; v = ""; a = 0; t = "" }
         BEGIN {
             k = split(cat, entries, ";")
@@ -4616,7 +4629,15 @@ catalog_json() {
     sys=" $(ls /bin /sbin /usr/bin /usr/sbin 2>/dev/null | tr '\n' ' ') "
     hbc=" $(ls "$HBC_DIR/bin" 2>/dev/null | tr '\n' ' ') "
     lists_text "$f" | awk -v all="${ALL:-0}" -v cat="$cat" -v sys="$sys" -v hbc="$hbc" -v keep="$CATALOG_KEEP" '
-        function js(x) { gsub(/\\/, "\\\\", x); gsub(/"/, "\\\"", x); gsub(/[\001-\037]/, " ", x); return "\"" x "\"" }
+        function js(x,   o, i, c) {
+            # One character at a time: awks differ on backslashes in gsub (BusyBox 1.37+, as Entware ships it, drops them)
+            if (index(x, "\\") || index(x, "\"") || index(x, "\n")) {
+                o = ""
+                for (i = 1; i <= length(x); i++) { c = substr(x, i, 1); if (c == "\\" || c == "\"") o = o "\\" c; else if (c == "\n") o = o "\\n"; else o = o c }
+                x = o
+            }
+            gsub(/[\001-\037]/, " ", x); return "\"" x "\""
+        }
         function hidden(n, s) {
             if (index(keep, " " n " ")) return 0
             if (s ~ /^(libs|lib|base|fonts|kernel)$/) return 1
@@ -4675,7 +4696,15 @@ pkg_info_json() {
     free=$(df -kP /opt 2>/dev/null | awk 'NR == 2 { print $4 }')
     pkg_base "$PKG" && base=1 || base=0
     out=$(lists_text "$f" | awk -v want="$PKG" -v at="$at" -v a="$a" -v as="$as" -v sysp="$sysp" -v cmds="$cmds" -v free="${free:-0}" -v base="$base" '
-        function js(x) { gsub(/\\/, "\\\\", x); gsub(/"/, "\\\"", x); gsub(/\n/, "\\n", x); gsub(/[\001-\037]/, " ", x); return "\"" x "\"" }
+        function js(x,   o, i, c) {
+            # One character at a time: awks differ on backslashes in gsub (BusyBox 1.37+, as Entware ships it, drops them)
+            if (index(x, "\\") || index(x, "\"") || index(x, "\n")) {
+                o = ""
+                for (i = 1; i <= length(x); i++) { c = substr(x, i, 1); if (c == "\\" || c == "\"") o = o "\\" c; else if (c == "\n") o = o "\\n"; else o = o c }
+                x = o
+            }
+            gsub(/[\001-\037]/, " ", x); return "\"" x "\""
+        }
         function kb(b) { return b ~ /^[0-9]+$/ ? int((b + 1023) / 1024) : 0 }
         function first(x) { sub(/^ */, "", x); sub(/[ (|].*/, "", x); return x }
         function have(x,   alt, k, i, y) {
