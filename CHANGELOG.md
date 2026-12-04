@@ -2,6 +2,12 @@
 
 All notable changes to the WebOS Entware installer.  Versions follow [semantic versioning](https://semver.org/).
 
+## [2.17.6] - 2026-12-04
+
+### Fixed
+
+- **Browse loads Entware's package list on webOS 6 and older** ("Couldn't read Entware's package list", [#5](https://github.com/ohmybahgosh/WEBOS-ENTWARE-INSTALLER/issues/5), thanks SiriosDev for the SSH output that pointed to it).  The list is about 240 KB, and the Homebrew Channel runs commands for apps through the TV's own Node.js, which stops reading at 200 KB on webOS 6 and older (1 MB later), so the app got it cut off.  The app's Packages screen now has the installer write its answer to a file in `/tmp` and reads it back in 100 KB pieces, then deletes the file.  Over SSH it always worked.
+
 ## [2.17.5] - 2026-12-03
 
 ### Fixed

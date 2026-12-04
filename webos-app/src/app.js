@@ -90,6 +90,39 @@
         });
     }
 
+    // The same for long answers, like Entware's whole package list (250 KB and
+    // more).  The Homebrew Channel's exec stops at Node's output limit, 200 KB
+    // on webOS 6 and older, and cuts the answer off, so the script writes to a
+    // file and the app reads it back in pieces well under that.
+    var LONG_PIECE = 100000;
+    var longRuns = 0;
+    function runScriptLong(args, cb) {
+        if (window.ENTWARE_DEMO) { window.ENTWARE_DEMO(args, cb); return; }
+        var f = '/tmp/webos-entware-app.' + Date.now() + '.' + (++longRuns);
+        var parts = [];
+        function finish(ok, err) {
+            luna(HBC_EXEC, { command: 'rm -f ' + f }, function () {});
+            var bin = parts.join(''), text;
+            try { text = decodeURIComponent(escape(bin)); } catch (e) { text = bin; }
+            cb(ok, text, err);
+        }
+        luna(HBC_EXEC, { command: 'sh ' + shq(SCRIPT) + ' ' + args + ' > ' + f + ' 2>/dev/null; r=$?; wc -c < ' + f + '; exit $r' }, function (r) {
+            var ok = r.returnValue !== false, err = r.errorText || r.stderrString || '';
+            var size = parseInt(String(r.stdoutString || '').replace(/\s/g, ''), 10);
+            if (!(size >= 0)) { finish(false, err || T('The installer gave an unexpected answer.')); return; }
+            (function next(off) {
+                if (off >= size) { finish(ok, err); return; }
+                luna(HBC_EXEC, { command: 'tail -c +' + (off + 1) + ' ' + f + ' | head -c ' + LONG_PIECE }, function (c) {
+                    // Bytes, so a letter split between two pieces comes back whole
+                    var piece = c.stdoutBytes ? atob(c.stdoutBytes) : unescape(encodeURIComponent(c.stdoutString || ''));
+                    if (c.returnValue === false || !piece.length) { finish(false, c.errorText || err); return; }
+                    parts.push(piece);
+                    next(off + piece.length);
+                });
+            }(0));
+        });
+    }
+
     // ------------------------------------------------------------------ status
 
     function refresh(cb) {
@@ -993,7 +1026,7 @@
             var s = steps.shift();
             if (!s) { busy = false; hideOverlay(); if (store.open) { done(); } return; }
             overlay('loading', '<span class="spinner"></span>' + esc(T('Packages')), logHtml([s[1]]), T('BACK to close.'));
-            runScript(s[0], function (ok, out) {
+            runScriptLong(s[0], function (ok, out) {
                 if (!store.open) { busy = false; return; }
                 var err = s[2](out);
                 if (err) { loadFailed(err, out); return; }

@@ -2,6 +2,12 @@
 
 Los cambios de WebOS Entware en español, para la pantalla Novedades de la aplicación.  Los títulos de sección (`### Added`, `### Changed`, `### Fixed`) quedan en inglés para que coincidan con el [CHANGELOG.md](../CHANGELOG.md) original, que tiene todas las versiones: la aplicación los traduce sola.
 
+## [2.17.6] - 2026-12-04
+
+### Fixed
+
+- **Explorar carga la lista de paquetes de Entware en webOS 6 y anteriores** («Couldn't read Entware's package list», [#5](https://github.com/ohmybahgosh/WEBOS-ENTWARE-INSTALLER/issues/5), gracias SiriosDev por la salida de SSH que llevó a la causa).  La lista ocupa unos 240 KB, y el Homebrew Channel ejecuta los comandos de las aplicaciones con el propio Node.js del televisor, que deja de leer a los 200 KB en webOS 6 y anteriores (1 MB después), así que la aplicación la recibía cortada.  Ahora la pantalla Paquetes hace que el instalador escriba su respuesta en un archivo en `/tmp` y la lee en trozos de 100 KB, y después borra el archivo.  Por SSH siempre funcionó.
+
 ## [2.17.5] - 2026-12-03
 
 ### Fixed
