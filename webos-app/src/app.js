@@ -114,7 +114,7 @@
                 if (off >= size) { finish(ok, err); return; }
                 luna(HBC_EXEC, { command: 'tail -c +' + (off + 1) + ' ' + f + ' | head -c ' + LONG_PIECE }, function (c) {
                     // Bytes, so a letter split between two pieces comes back whole
-                    var piece = c.stdoutBytes ? atob(c.stdoutBytes) : unescape(encodeURIComponent(c.stdoutString || ''));
+                    var piece = c.stdoutBytes ? window.atob(c.stdoutBytes) : unescape(encodeURIComponent(c.stdoutString || ''));
                     if (c.returnValue === false || !piece.length) { finish(false, c.errorText || err); return; }
                     parts.push(piece);
                     next(off + piece.length);
