@@ -2,6 +2,17 @@
 
 Los cambios de WebOS Entware en español, para la pantalla Novedades de la aplicación.  Los títulos de sección (`### Added`, `### Changed`, `### Fixed`) quedan en inglés para que coincidan con el [CHANGELOG.md](../CHANGELOG.md) original, que tiene todas las versiones: la aplicación los traduce sola.
 
+## [2.17.7] - 2026-12-05
+
+### Fixed
+
+- **La página de cada paquete se abre en webOS 6 y anteriores** («Couldn't read about htop: There's no package called htop in Entware's list», [#5](https://github.com/ohmybahgosh/WEBOS-ENTWARE-INSTALLER/issues/5), gracias SiriosDev).  Ahí fallaban todas las páginas de paquetes, y también quitar un paquete desde la aplicación, que pasa por la misma página.  El awk del BusyBox del propio televisor (1.29 en webOS 6) lee un nombre seguido de un espacio y un paréntesis como una llamada a una función con ese nombre, y una línea del script de la página lo tenía, así que awk se detenía.  Ahora está escrito de otra forma, igual que el mismo patrón en `ent info` por SSH.  Una prueba comprueba que el patrón no vuelva.
+- **Una página de paquete que no se puede leer dice por qué,** en vez de decir siempre que el paquete no existe.  «There's no package called ...» solo aparece ahora cuando de verdad no está en la lista de Entware.
+
+### Changed
+
+- **La prueba del emulador de webOS 6 ejecuta ahora lo que ejecuta la aplicación del televisor** con el propio BusyBox del firmware: el estado, los complementos, los paquetes instalados, Explorar (con y sin bibliotecas), las actualizaciones, las páginas de paquetes (instalado, no instalado y uno con lo que necesita), la búsqueda, los registros, e instalar y quitar un paquete.
+
 ## [2.17.6] - 2026-12-04
 
 ### Fixed

@@ -2,6 +2,17 @@
 
 All notable changes to the WebOS Entware installer.  Versions follow [semantic versioning](https://semver.org/).
 
+## [2.17.7] - 2026-12-05
+
+### Fixed
+
+- **A package's page opens on webOS 6 and older** ("Couldn't read about htop: There's no package called htop in Entware's list", [#5](https://github.com/ohmybahgosh/WEBOS-ENTWARE-INSTALLER/issues/5), thanks SiriosDev).  Every package page failed there, and so did removing a package from the app, which goes through the same page.  The TV's own BusyBox awk (1.29 on webOS 6) reads a name followed by a space and a bracket as a call to a function by that name, and one line of the page's script had that, so awk stopped.  It's written another way now, and so is the same pattern in `ent info` over SSH.  A test makes sure the pattern doesn't come back.
+- **A package page that can't be read says why,** instead of always saying there's no such package.  "There's no package called ..." now only shows when it really isn't in Entware's list.
+
+### Changed
+
+- **The webOS 6 emulator test now runs what the TV app runs** on the firmware's own BusyBox: status, add-ons, installed packages, Browse (with and without libraries), updates, package pages (installed, not installed, and one with what it needs), search, logs, and installing and removing a package.
+
 ## [2.17.6] - 2026-12-04
 
 ### Fixed

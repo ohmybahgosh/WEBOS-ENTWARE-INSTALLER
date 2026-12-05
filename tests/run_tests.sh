@@ -1391,6 +1391,11 @@ import json,sys; d=json.load(open(sys.argv[1])); assert [p[\"n\"] for p in d][:5
 " "$W/out"'
 run pkginfo rclone --json
 ok "and pkginfo reads it" 'grep -q "\"sizeKB\":22905," "$W/out" && grep -q "Google Drive" "$W/out"'
+# The firmware's own BusyBox awk (1.29 on webOS 6) reads "name (" as a call
+# to a function called name, so "x = x (cond ? a : b)" stops it with "Call to
+# undefined function" (#5: every package page failed).  None of that in the
+# script: a variable joined to something in brackets puts the brackets first.
+ok "no awk joins a variable to a bracket after a space (BusyBox 1.29 reads it as a call)" '! grep -nE "^[^#]*= *[a-z_][a-z_0-9]* \(" "$SCRIPT"'
 # Entware's own BusyBox puts awk in /opt/bin, first in the PATH.  BusyBox
 # 1.37+ drops backslashes in gsub's replacement, so escaping a quote that
 # way made a broken list (Entware's badvpn has one in its description).

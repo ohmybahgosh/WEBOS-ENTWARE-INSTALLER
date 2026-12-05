@@ -7,6 +7,11 @@ export PATH=/usr/sbin:/usr/bin:/sbin:/bin HOME=/home/root
 cd /home/root
 say() { echo "SIM: $*"; echo "SIM: $*" >> $S/result.log; }
 check() { if eval "$2" > /dev/null 2>&1; then say "PASS $1"; else say "FAIL $1"; fi; }
+# What the TV app runs, as it runs it (the firmware's own BusyBox 1.29 awk):
+# it works, answers JSON, and awk says nothing on stderr
+app() { name=$1; shift; sh $I "$@" > $S/app.out 2> $S/app.err; r=$?
+    if [ $r = 0 ] && head -c 1 $S/app.out | grep -q '[[{]' && ! grep -qi 'awk' $S/app.err; then say "PASS app: $name"
+    else say "FAIL app: $name (exit $r) $(head -c 200 $S/app.out | tr '\n' ' ') $(head -c 300 $S/app.err | tr '\n' ' ')"; fi; }
 off() { sync; echo o > /proc/sysrq-trigger; sleep 5; }
 I=$S/webos-entware-installer.sh
 H=/var/lib/webos-entware/webos-entware-root
@@ -41,6 +46,25 @@ if [ "$stage" = 1 ]; then
     sh $I add htop -y > $S/add.log 2>&1
     check "an add-on installs (htop, from bin.entware.net)" 'sh $H run /opt/bin/htop --version | grep -q htop'
     check "bash runs" 'sh $H run /opt/bin/bash -c "echo \$BASH_VERSION" | grep -q "^[45]\."'
+    app "status" status --json
+    app "add-ons" addons --json
+    app "installed packages" installed --json
+    app "Browse: Entware's package list" catalog --json
+    app "Browse: every package, libraries too" catalog --json --all
+    app "package updates" updates --json
+    app "a package page, not installed (vim)" pkginfo vim --json
+    app "a package page, installed (htop)" pkginfo htop --json
+    app "a package page with what it needs (git)" pkginfo git --json
+    app "search" search htop --json
+    app "logs" logs --json
+    check "a package page says what it needs (git)" 'sh $I pkginfo git --json | grep -q "\"needs\":\[{"'
+    check "a package that isn't there says so" 'sh $I pkginfo nosuchpackage --json 2>&1 | grep -q "no package called nosuchpackage"'
+    sh $I pkginfo git > $S/info.log 2>&1
+    check "a package page reads well over SSH too (git, with what it adds)" 'grep -q "^git  " $S/info.log && grep -q "Also adds" $S/info.log && ! grep -qi awk $S/info.log'
+    sh $I pkg-add tree -y > $S/pkgadd.log 2>&1
+    check "a package installs from its page (tree)" 'grep -q "tree is installed" $S/pkgadd.log && sh $H run /opt/bin/opkg list-installed | grep -q "^tree " && ! grep -qi "awk:" $S/pkgadd.log'
+    sh $I pkg-remove tree -y > $S/pkgrm.log 2>&1
+    check "and removes again" '! sh $H run /opt/bin/opkg list-installed | grep -q "^tree " && ! grep -qi "awk:" $S/pkgrm.log'
     echo 2 > $S/stage
     say "restarting"
     off

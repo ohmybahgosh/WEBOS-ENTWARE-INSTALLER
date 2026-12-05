@@ -9,7 +9,7 @@
 # Usage: sh webos-entware-installer.sh [install|uninstall|status|doctor] [options]
 #        Run with no arguments for the menu, or with --help for options.
 
-VERSION="2.17.6"
+VERSION="2.17.7"
 
 # === Color Codes ===
 RED='\033[0;31m'
@@ -4695,6 +4695,7 @@ pkg_info_json() {
     [ -f "/opt/lib/opkg/info/$PKG.list" ] && cmds=$(grep -E '^/opt/(s?bin|usr/s?bin)/[^/]+$' "/opt/lib/opkg/info/$PKG.list" | sed 's|.*/||' | sort -u | head -n 20 | tr '\n' ' ')
     free=$(df -kP /opt 2>/dev/null | awk 'NR == 2 { print $4 }')
     pkg_base "$PKG" && base=1 || base=0
+    err=$(mktemp 2>/dev/null) || err=/tmp/webos-entware-pkginfo.$$
     out=$(lists_text "$f" | awk -v want="$PKG" -v at="$at" -v a="$a" -v as="$as" -v sysp="$sysp" -v cmds="$cmds" -v free="${free:-0}" -v base="$base" '
         function js(x,   o, i, c) {
             # One character at a time: awks differ on backslashes in gsub (BusyBox 1.37+, as Entware ships it, drops them)
@@ -4746,7 +4747,7 @@ pkg_info_json() {
             # Everything it needs that is not here yet, all the way down
             n = 0; qn = 0
             k = split(dep[want], q, ",")
-            for (i = 1; i <= k; i++) { x = q[i]; if (first(x) == "") continue; if (have(x)) { hv = hv (hv == "" ? "" : ",") js(first(x)) } else queue[++qn] = first(x) }
+            for (i = 1; i <= k; i++) { x = q[i]; if (first(x) == "") continue; if (have(x)) { hv = (hv == "" ? "" : hv ",") js(first(x)) } else queue[++qn] = first(x) }
             for (h = 1; h <= qn; h++) {
                 x = queue[h]
                 if (!(x in ver) && (x in prov)) x = prov[x]
@@ -4765,9 +4766,16 @@ pkg_info_json() {
             printf "],\"needsKB\":%d,\"needsIKB\":%d,\"commands\":[", tz, ti
             k = split(cmds, q, " "); for (i = 1; i <= k; i++) printf "%s%s", (i > 1 ? "," : ""), js(q[i])
             printf "]}\n"
-        }' "$OPKG_STATUS" - "$ctl" 2>/dev/null)
+        }' "$OPKG_STATUS" - "$ctl" 2>"$err")
     r=$?
-    [ "$r" = 0 ] || error_exit "There's no package called $PKG in Entware's list."
+    # 2 is "not in the list"; anything else is awk itself failing, shown as it is
+    if [ "$r" = 2 ]; then
+        rm -f "$err"; error_exit "There's no package called $PKG in Entware's list."
+    elif [ "$r" != 0 ]; then
+        e=$(head -c 300 "$err" | tr '\n' ' '); rm -f "$err"
+        error_exit "Couldn't read about $PKG (awk exit $r: ${e:-no message})."
+    fi
+    rm -f "$err"
     if [ "$JSON" = 1 ]; then printf '%s\n' "$out"; return 0; fi
     printf '%s\n' "$out" | awk '
         function val(k,   r) {
@@ -4784,7 +4792,7 @@ pkg_info_json() {
             r = substr(r, RSTART, RLENGTH); out = ""
             while (match(r, (k == "needs" ? "\"name\":" : "") "\"[^\"]*\"")) {
                 x = substr(r, RSTART, RLENGTH); sub(/^"name":/, "", x); gsub(/"/, "", x)
-                if (x != k) out = out (out == "" ? "" : ", ") x
+                if (x != k) out = (out == "" ? "" : out ", ") x
                 r = substr(r, RSTART + RLENGTH)
             }
             return out

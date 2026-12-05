@@ -168,7 +168,7 @@ Already installed Entware over SSH?  Open the app and it shows your install as i
 
 - **webOS 23, 24 and 25** (webOS 8, 9 and 10 internally) are the main targets.
 - **webOS 22** (webOS 7 internally) should work too. The installer tells you when your version is outside the tested range.
-- **webOS 4, 5 and 6** (2018 to 2021 models) work through [Entware's own root](#tvs-with-no-opt-webos-4-to-6), since their firmware has no `/opt`.  Tested with webOS 6.5.3 firmware (LM21A) in an emulator.
+- **webOS 4, 5 and 6** (2018 to 2021 models) work through [Entware's own root](#tvs-with-no-opt-webos-4-to-6), since their firmware has no `/opt`.  Confirmed on a 55NANO776PA (webOS 6) and an OLED65C9 (webOS 4.5), and tested with webOS 6.5.3 firmware (LM21A) in an emulator.
 - Both **64-bit and 32-bit kernels** are supported. Most recent OLEDs (C2, C3, G4, C4 and up) have a 64-bit kernel. Many budget and older models have a 32-bit one.
 
 ### TVs with no /opt (webOS 4 to 6)
@@ -186,7 +186,7 @@ Nothing in the TV's system changes.
 - **Uninstall** removes all of it: Entware, the helper, and the frame in RAM, taken apart once the uninstall has finished.  Nothing is left in `/tmp` or `/var/lib`.
 - The installer has to run from a file there (as in the [quick start](#quick-start)), not piped into `sh`.
 
-It's tested by booting the TV's own webOS 6 system in an emulator ([`tests/webos6-emulator`](tests/webos6-emulator)): a real install with Entware's packages, a restart, an SSH login and an uninstall.  If you have a webOS 4 to 6 TV, a [compatibility report](https://github.com/ohmybahgosh/WEBOS-ENTWARE-INSTALLER/issues/new?template=compatibility-report.yml) either way would really help.
+It's tested by booting the TV's own webOS 6 system in an emulator ([`tests/webos6-emulator`](tests/webos6-emulator)): a real install with Entware's packages, everything the TV app runs (Browse, package pages, updates, installing and removing a package) on the firmware's own BusyBox, a restart, an SSH login and an uninstall.  If you have a webOS 4 to 6 TV, a [compatibility report](https://github.com/ohmybahgosh/WEBOS-ENTWARE-INSTALLER/issues/new?template=compatibility-report.yml) either way would really help.
 
 Tried it on a TV that isn't listed?  A [compatibility report](https://github.com/ohmybahgosh/WEBOS-ENTWARE-INSTALLER/issues/new?template=compatibility-report.yml) helps others with the same model, whether it worked or not.  The TV app fills one in for you: **Report for GitHub**, then **It works on my TV**.
 
