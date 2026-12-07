@@ -30,7 +30,10 @@ const dash = fs.readFileSync(path.join(WEB, 'dash.js'), 'utf8');
 re.lastIndex = 0;
 while ((m = re.exec(dash))) { add(m[1].replace(/\\'/g, "'").replace(/\\\\/g, '\\'), 'web/dash.js'); }
 [[path.join(SRC, 'index.html'), 'index.html'], [path.join(WEB, 'index.html'), 'web/index.html']].forEach(([f, from]) => {
-    const html = fs.readFileSync(f, 'utf8').replace(/<script[\s\S]*?<\/script>/g, '');
+    // The page without its scripts: any case, a closing tag with spaces or
+    // attributes, and again until none is left (so a tag split by another can't come back)
+    let html = fs.readFileSync(f, 'utf8'), prev;
+    do { prev = html; html = html.replace(/<script\b[\s\S]*?<\/script\b[^>]*>/gi, ''); } while (html !== prev);
     html.replace(/>([^<>]+)</g, (x, t) => { t = t.trim(); if (/[A-Za-z]/.test(t) && !/^(github\.com|WEBOS-ENTWARE-INSTALLER$)/.test(t)) { add(t, from); } });
 });
 const C = win.ENTWARE_CATALOG;
